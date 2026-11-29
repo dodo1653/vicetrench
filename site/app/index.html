@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Vicepay | The phone for GTA VI</title>
+<title>Vicetrench | The phone for GTA VI</title>
 <meta name="description" content="The phone for GTA VI. The money is real. A wallet on your phone, real GTA VI trophies pay SOL, pay friends by gamertag, launch a coin in one tap.">
-<meta property="og:title" content="Vicepay"><meta property="og:description" content="The phone for GTA VI. The money is real.">
+<meta property="og:title" content="Vicetrench"><meta property="og:description" content="The phone for GTA VI. The money is real.">
 <meta property="og:image" content="/app/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0612"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="fav.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 </head><body>
 <div class="page">
   <section class="side">
     <img class="sicon" src="icon-192.png" alt="">
-    <h1>Vicepay</h1>
+    <h1>Vicetrench</h1>
     <p class="lede">The phone for GTA VI.<br><span>The money is real.</span></p>
     <ul class="pts">
       <li><b>A wallet on your phone.</b> Nothing to install. Open it and it's there.</li>
@@ -29,12 +29,15 @@
 
   <div class="device"><div class="screen" id="screen">
     <div class="status"><b id="clock">9:41</b><span class="isl"></span><i class="sig"></i></div>
-    <div class="wall"></div>
+    <div class="wall gta"></div>
     <!-- home -->
     <section class="view home on" id="v-home">
-      <div class="today"><p id="date"></p><h2 id="bal-home">— SOL</h2><small id="addr-home">Your wallet</small></div>
+      <div class="gbar"><b id="g-time">10:46 am</b><span><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 9.5 4.25 4.25 0 0 0 7 18z" fill="#fff"/></svg>83°</span></div>
+      <button class="gwid" data-go="wallet"><i class="gw-i"><svg viewBox="100 220 820 560"><path d="M112 452 L240 452 L368 642 L556 230 L682 230 L440 770 L318 770 Z"/><path fill-rule="evenodd" d="M766 230 h80 a58 58 0 0 1 58 58 v424 a58 58 0 0 1 -58 58 h-80 a58 58 0 0 1 -58 -58 v-424 a58 58 0 0 1 58 -58 Z M774 262 a15 15 0 0 0 0 30 h64 a15 15 0 0 0 0 -30 Z"/></svg></i><div><b id="bal-home">— SOL</b><small id="addr-home">Your wallet</small></div></button>
+      <p id="date" hidden></p>
       <div class="grid" id="grid"></div>
-      <div class="dock" id="dock"></div>
+      <div class="gpill" id="gpill">Vicetrench</div>
+      <div class="dock" id="dock" hidden></div>
     </section>
     <!-- apps -->
     <section class="view app" id="v-wallet"><header><button class="back">‹</button><h3>Wallet</h3><span></span></header><div class="body">
@@ -65,7 +68,7 @@
       <p class="note" id="p-who">&nbsp;</p>
       <label class="in amt"><input id="p-amt" inputmode="decimal" placeholder="0.00"><span>SOL</span></label>
       <button class="pill wide" id="p-send">Send</button>
-      <p class="note" id="p-note">Gamertags work once that player has linked Vicepay.</p>
+      <p class="note" id="p-note">Gamertags work once that player has linked Vicetrench.</p>
     </div></section>
 
     <section class="view app" id="v-launch"><header><button class="back">‹</button><h3>Launch</h3><span></span></header><div class="body">
@@ -94,5 +97,5 @@
 <script src="assets/w3.js"></script>
 <script src="assets/engine.js"></script>
 <script src="assets/launcher.js"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=4"></script>
 </body></html>

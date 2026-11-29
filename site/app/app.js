@@ -1,4 +1,4 @@
-// Vicepay phone: a Solana wallet that lives in this browser, plus five apps (Wallet, Missions, Pay, Launch, Proof).
+// Vicetrench phone: a Solana wallet that lives in this browser, plus five apps (Wallet, Missions, Pay, Launch, Proof).
 // The press (VP.press) runs the GTA VI trophy rounds and the gamertag lookup; pump.fun launches go through the shared launcher.
 ;(function () {
   const VP = window.VP || {}, $ = (i) => document.getElementById(i), W = window.W3
@@ -12,7 +12,7 @@
   $('sh-x').onclick = () => ($('sheet').hidden = true)
 
   // ---- the wallet: one key, made on first open, kept in this browser
-  const KEY = 'vicepay-key'
+  const KEY = 'vicetrench-key'
   let kp
   try { const s = localStorage.getItem(KEY); if (s) kp = W.Keypair.fromSecretKey(Uint8Array.from(JSON.parse(s))) } catch {}
   if (!kp) { kp = W.Keypair.generate(); try { localStorage.setItem(KEY, JSON.stringify(Array.from(kp.secretKey))) } catch {} }
@@ -54,9 +54,19 @@
     ['launch', 'Launch', 'linear-gradient(160deg,#ff8a3d,#ff3d7f)', '<path d="M12 3c3 2.5 4.5 6 4 10l-2 3h-4l-2-3c-.5-4 1-7.5 4-10z M9 16l-2.5 4 3.5-1.5 M15 16l2.5 4-3.5-1.5" fill="#fff"/><circle cx="12" cy="10" r="1.8" fill="#ff3d7f"/>'],
     ['proof', 'Proof', 'linear-gradient(160deg,#6b7cff,#9b2cff)', '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'],
   ]
-  const icon = ([id, name, bg, g]) => `<button class="ico" data-go="${id}"><i style="background:${bg}"><svg viewBox="0 0 24 24">${g}</svg></i><span>${name}</span></button>`
-  $('grid').innerHTML = APPS.map(icon).join(''); $('dock').innerHTML = APPS.slice(0, 4).map(icon).join('')
-  const tick = () => { const d = new Date(); $('clock').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); $('date').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) }
+  const TINT = { wallet: '#ffc24a', missions: '#ff5a8a', pay: '#4ee2a0', launch: '#ff8a3d', proof: '#8f9bff' }, DOT = { missions: 1, wallet: 1 }
+  const icon = ([id, name, bg, g]) => `<button class="ico${DOT[id] ? ' nd' : ''}" data-go="${id}" data-name="${name}" aria-label="${name}"><i><svg viewBox="0 0 24 24">${g.replace(/#fff/g, TINT[id] || '#fff').replace(/#ff3d7f/g, '#15161b')}</svg></i></button>`
+  // a few everyday apps beside ours, so it reads as a phone (they open nothing yet)
+  const EXTRA = [['msg', 'Messages', '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="#3fa9f5"/>'], ['cam', 'Camera', '<rect x="3.5" y="7" width="17" height="12.5" rx="3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="13.2" r="3.3" fill="none" stroke="#fff" stroke-width="2"/>'],
+    ['map', 'Maps', '<path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z" fill="#4ad991"/><circle cx="12" cy="10.5" r="2.4" fill="#15161b"/>'], ['music', 'Music', '<path d="M9 18.5V6l10-2v12" fill="none" stroke="#ff5a8a" stroke-width="2" stroke-linejoin="round"/><circle cx="6.8" cy="18.5" r="2.4" fill="#ff5a8a"/><circle cx="16.8" cy="16" r="2.4" fill="#ff5a8a"/>'],
+    ['photos', 'Photos', '<g transform="translate(12 12)"><path d="M0 0 L0 -8 A8 8 0 0 1 6.9 -4z" fill="#ff5a7a"/><path d="M0 0 L6.9 -4 A8 8 0 0 1 6.9 4z" fill="#ffb84a"/><path d="M0 0 L6.9 4 A8 8 0 0 1 0 8z" fill="#ffe14a"/><path d="M0 0 L0 8 A8 8 0 0 1 -6.9 4z" fill="#4ad991"/><path d="M0 0 L-6.9 4 A8 8 0 0 1 -6.9 -4z" fill="#3fa9f5"/><path d="M0 0 L-6.9 -4 A8 8 0 0 1 0 -8z" fill="#a87bff"/></g>'],
+    ['set', 'Settings', '<circle cx="12" cy="12" r="3" fill="none" stroke="#c9ccd3" stroke-width="2"/><path d="M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1" stroke="#c9ccd3" stroke-width="2" stroke-linecap="round"/>']]
+  const extra = ([id, name, g]) => `<button class="ico soon" data-name="${name}" aria-label="${name}"><i><svg viewBox="0 0 24 24">${g}</svg></i></button>`
+  $('grid').innerHTML = [APPS[0], APPS[1], APPS[2], APPS[3], ...EXTRA.slice(0, 4).map(extra), APPS[4], ...EXTRA.slice(4).map(extra)].map((a) => (typeof a === 'string' ? a : icon(a))).join('')
+  // the pill names the app under the finger (or the last one opened)
+  $('grid').addEventListener('pointerover', (e) => { const b = e.target.closest('.ico'); if (b) $('gpill').textContent = b.dataset.name })
+  $('grid').addEventListener('click', (e) => { const b = e.target.closest('.ico.soon'); if (b) toast(b.dataset.name + ' is just for show') })
+  const tick = () => { const d = new Date(); $('clock').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); $('g-time').textContent = (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (d.getHours() < 12 ? ' am' : ' pm'); $('date').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) }
   tick(); setInterval(tick, 15000)
   // ---- navigation
   const OPEN = { wallet: () => { refresh(); activity() }, missions: () => missions(), proof: () => proof(), pay: () => {}, launch: () => {} }
@@ -65,7 +75,7 @@
   function seg(id, cb) { [...$(id).children].forEach((b) => (b.onclick = () => { [...$(id).children].forEach((x) => x.classList.remove('on')); b.classList.add('on'); cb(b.dataset.v) })) }
 
   // ---- press (the backend): every call tolerates it being offline before launch
-  const press = (p, body) => fetch(VP.press + p, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || 'Vicepay is not live yet'); return j })
+  const press = (p, body) => fetch(VP.press + p, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || 'Vicetrench is not live yet'); return j })
 
   // ---- Missions: link a console, points this round, latest unlocks
   let plat = 'psn'
@@ -100,7 +110,7 @@
     const v = $('p-to').value.trim(); target = null; $('p-who').innerHTML = '&nbsp;'; if (!v) return
     if (kind === 'addr') { try { target = new W.PublicKey(v).toBase58(); $('p-who').textContent = 'To ' + short(target) } catch { $('p-who').textContent = 'That is not a Solana address' } return }
     $('p-who').textContent = 'Looking up ' + v + '…'
-    try { const r = await press('/resolve/' + kind + '/' + encodeURIComponent(v)); target = r.wallet; $('p-who').textContent = 'To ' + r.gamer + ' · ' + short(r.wallet) } catch (e) { $('p-who').textContent = /not linked/.test(e.message) ? v + " hasn't linked Vicepay yet" : e.message }
+    try { const r = await press('/resolve/' + kind + '/' + encodeURIComponent(v)); target = r.wallet; $('p-who').textContent = 'To ' + r.gamer + ' · ' + short(r.wallet) } catch (e) { $('p-who').textContent = /not linked/.test(e.message) ? v + " hasn't linked Vicetrench yet" : e.message }
   }
   $('p-send').onclick = async () => {
     if (!target) { await $('p-to').onchange(); if (!target) return }
@@ -115,7 +125,7 @@
   }
 
   // ---- Launch: a pump.fun coin from this wallet, address ending in "vice", with a receipt
-  const SUF = VP.suffix || 'vice', KK = 'vicepay-mints'
+  const SUF = VP.suffix || 'vice', KK = 'vicetrench-mints'
   let keys = []; try { keys = JSON.parse(localStorage.getItem(KK) || '[]') } catch {}
   const free = () => keys.find((k) => !k.used), saveKeys = () => { try { localStorage.setItem(KK, JSON.stringify(keys)) } catch {} }
   let eng = null, grinding = null
@@ -133,13 +143,13 @@
     const name = $('l-name').value.trim(), sym = $('l-tk').value.trim().replace(/^[$]+/, '').toUpperCase(), buy = parseFloat($('l-buy').value) || 0
     if (!file) return toast('Add a picture'); if (!name) return toast('Name it'); if (!/^[A-Z0-9]{1,10}$/.test(sym)) return toast('Ticker: 1 to 10 letters or digits')
     if (buy < 0 || buy > (VP.maxLaunchBuy || 0.1)) return toast('First buy is 0 to ' + (VP.maxLaunchBuy || 0.1) + ' SOL')
-    if (!shimmed()) return toast('Turn off your wallet extension on this page, or open Vicepay on your phone')
+    if (!shimmed()) return toast('Turn off your wallet extension on this page, or open Vicetrench on your phone')
     await refresh(); const need = 0.025e9 + buy * 1e9; if (balance < need) return toast('Needs about ' + sol(need) + ' SOL in the wallet')
     const b = $('l-go'); b.disabled = true; const step = (t) => (b.textContent = t)
     try {
       step('Finding address…'); const k = await grind(); const before = balance
       const image = await PumpLaunch.prepareImage(file)
-      const r = await PumpLaunch.launch({ owner: me, name, symbol: sym, description: 'Launched from Vicepay.', image, website: location.origin, pair: 'SOL', buy, mint: k.mint, signMint: (m) => DZZ.sign(k.scalar, m) }, (t) => step(t.charAt(0).toUpperCase() + t.slice(1)))
+      const r = await PumpLaunch.launch({ owner: me, name, symbol: sym, description: 'Launched from Vicetrench.', image, website: location.origin, pair: 'SOL', buy, mint: k.mint, signMint: (m) => DZZ.sign(k.scalar, m) }, (t) => step(t.charAt(0).toUpperCase() + t.slice(1)))
       k.used = Date.now(); saveKeys(); await refresh()
       $('l-form').hidden = true; $('l-rcpt').hidden = false
       $('l-rcpt').innerHTML = `<img alt="" src="${esc(r.image)}"><h2>$${esc(sym)}</h2><p>is live on pump.fun</p><div class="ca2">${esc(r.mint)}</div><dl><div><dt>Paid</dt><dd>${sol(before - balance)} SOL</dd></div><div><dt>Wallet</dt><dd>${sol(balance)} SOL</dd></div></dl>
@@ -161,6 +171,8 @@
   if (VP.live && VP.ca) { $('ca').hidden = false; $('ca-t').textContent = VP.ca; $('ca').onclick = () => copy(VP.ca, 'CA') }
   refresh(); setInterval(refresh, 30000)
   const start = (location.hash || '').slice(1); if (start && $('v-' + start)) go(start)
+  // the website drives this phone by changing the hash (#launch, #wallet, … or empty for home)
+  addEventListener('hashchange', () => { const h = (location.hash || '').slice(1); if (!h) { document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'v-home')) } else if ($('v-' + h) && !$('v-' + h).classList.contains('on')) go(h) })
   // first open on a phone: one line on what this is
-  if (window.top === window && matchMedia('(max-width:820px)').matches && !localStorage.getItem('vicepay-hi')) { try { localStorage.setItem('vicepay-hi', '1') } catch {} sheet('Vicepay', '<p>The phone for GTA VI. The money is real.</p><p>This is your wallet; it was just made on this phone. Link your PlayStation or Xbox in Missions and real GTA VI trophies pay SOL every round.</p>') }
+  if (window.top === window && matchMedia('(max-width:820px)').matches && !localStorage.getItem('vicetrench-hi')) { try { localStorage.setItem('vicetrench-hi', '1') } catch {} sheet('Vicetrench', '<p>The phone for GTA VI. The money is real.</p><p>This is your wallet; it was just made on this phone. Link your PlayStation or Xbox in Missions and real GTA VI trophies pay SOL every round.</p>') }
 })()

@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:Pricedown;src:url(pricedown.woff)}html,body{margin:0;background:#0f0418;overflow:hidden}canvas{display:block}#w{position:fixed;left:6.5%;top:50%;transform:translateY(-50%);color:#fff6ea;font-family:Pricedown;text-transform:uppercase;line-height:.86}#w b{display:block;font-weight:400}#w span{display:block;font:600 3.2vh Helvetica,Arial;letter-spacing:-.01em;color:#ffffffb8;margin-top:2.4vh;text-transform:none}</style>
+<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/jsm/"}}</script></head><body>
+<script type="module">
+// Vicetrench mark: the phone itself, a glossy white ceramic handset (thick bezels, earpiece, home button) tilted three-quarters,
+// its screen lit with the white VI on a Vice sunset; pink and orange rim light on deep violet. ?w=&h=&ry=&rx=&rz=&sc=&x=&y=
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+const Q = new URLSearchParams(location.search), n = (k, d) => +(Q.get(k) ?? d)
+const W = n('w', 1000), H = n('h', 1000)
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(W, H)
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = n('exp', 1.05); R.outputColorSpace = THREE.SRGBColorSpace
+document.body.appendChild(R.domElement)
+const scene = new THREE.Scene()
+// background: deep violet, a soft warm glow behind the phone, the brand's pink and orange corner light, fine grain
+{ const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * H / W); const g = c.getContext('2d'), w = c.width, h = c.height
+  g.fillStyle = '#0f0418'; g.fillRect(0, 0, w, h)
+  const glow = (x, y, r, col) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h) }
+  glow(w * n('gx', .5), h * .46, Math.max(w, h) * .55, 'rgba(84,22,110,.95)'); glow(0, h, Math.max(w, h) * .62, 'rgba(255,46,122,.45)'); glow(w, h, Math.max(w, h) * .62, 'rgba(255,138,46,.38)')
+  const id = g.getImageData(0, 0, w, h), d = id.data; for (let i = 0; i < d.length; i += 4) { const v = (Math.random() - .5) * 14; d[i] += v; d[i + 1] += v; d[i + 2] += v } g.putImageData(id, 0, 0)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t }
+// light room: a big soft white key, pink strip left, orange strip right, violet above; the glossy body reflects these
+{ const r = new THREE.Scene(); r.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x120618, side: THREE.BackSide })))
+  const p = (c, k, s, pos, rot) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(...s), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(...pos); m.rotation.set(...rot); r.add(m) }
+  p(0xffffff, n('key', 3.2), [4, 2.4], [-1.5, 2.4, 4.9], [0, Math.PI, 0]); p(0xff2e7a, 4, [1.6, 8], [-4.9, 0, 1], [0, Math.PI / 2, 0]); p(0xff8a2e, 4, [1.6, 8], [4.9, 0, 1], [0, -Math.PI / 2, 0])
+  p(0x7b2cff, 1.6, [8, 3], [0, 4.9, 0], [Math.PI / 2, 0, 0]); p(0xffffff, 1.2, [8, 1], [0, -4.9, 2], [-Math.PI / 2, 0, 0])
+  scene.environment = new THREE.PMREMGenerator(R).fromScene(r, .02).texture }
+// the screen: a Vice sunset with a white VI and a soft home layout hint
+function screenTex() {
+  const c = document.createElement('canvas'); c.width = 600; c.height = 1080; const g = c.getContext('2d')
+  g.beginPath(); g.roundRect(0, 0, 600, 1080, 26); g.clip()
+  const s = g.createLinearGradient(0, 0, 0, 1080); s.addColorStop(0, '#2a0a4a'); s.addColorStop(.38, '#7a1d6e'); s.addColorStop(.62, '#ff3d6e'); s.addColorStop(.8, '#ff8a3d'); s.addColorStop(1, '#ffc46b'); g.fillStyle = s; g.fillRect(0, 0, 600, 1080)
+  const sun = g.createRadialGradient(300, 860, 0, 300, 860, 330); sun.addColorStop(0, 'rgba(255,236,190,.95)'); sun.addColorStop(.35, 'rgba(255,190,120,.45)'); sun.addColorStop(1, 'rgba(255,140,80,0)'); g.fillStyle = sun; g.fillRect(0, 0, 600, 1080)
+  // the VI, centred
+  g.save(); g.translate(300, 470); g.scale(.36, .36); g.translate(-508, -500); g.fillStyle = '#fff'; g.shadowColor = 'rgba(90,10,60,.45)'; g.shadowBlur = 40
+  g.fill(new Path2D('M112 452 L240 452 L368 642 L556 230 L682 230 L440 770 L318 770 Z')); g.fill(new Path2D('M766 230 h80 a58 58 0 0 1 58 58 v424 a58 58 0 0 1 -58 58 h-80 a58 58 0 0 1 -58 -58 v-424 a58 58 0 0 1 58 -58 Z M774 262 a15 15 0 0 0 0 30 h64 a15 15 0 0 0 0 -30 Z'), 'evenodd'); g.restore()
+  // the dark glass widget and the status bar, faint
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '600 34px Helvetica, Arial'; g.fillText('10:46 am', 34, 62); g.textAlign = 'right'; g.fillText('83°', 566, 62)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
+}
+const phone = new THREE.Group(); scene.add(phone)
+const BW = 2.0, BH = 4.0, BD = .3
+const body = new THREE.Mesh(new RoundedBoxGeometry(BW, BH, BD, 10, .3), new THREE.MeshPhysicalMaterial({ color: 0xf5f4f2, roughness: .22, metalness: 0, clearcoat: 1, clearcoatRoughness: .06, sheen: .4, sheenColor: new THREE.Color(0xffe6ef), envMapIntensity: 1.25 }))
+phone.add(body)
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x050307, roughness: .05, metalness: 0, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.6 })
+// the display sits in a thin black border, like a real phone
+const rim = new THREE.Mesh(new RoundedBoxGeometry(BW - .2, (BW - .26) * 1.8 + .1, .006, 4, .05), glassMat); rim.position.set(0, .03, BD / 2 + .002); phone.add(rim)
+const scr = new THREE.Mesh(new THREE.PlaneGeometry(BW - .26, (BW - .26) * 1.8), new THREE.MeshBasicMaterial({ map: screenTex(), toneMapped: false, transparent: true })); scr.position.set(0, .03, BD / 2 + .02); phone.add(scr)
+// a glossy reflection sheet over the screen glass
+const sheenTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 460; const g = c.getContext('2d'); g.beginPath(); g.roundRect(0, 0, 256, 460, 11); g.clip()
+  const q = g.createLinearGradient(0, 0, 256, 460); q.addColorStop(0, 'rgba(255,255,255,.0)'); q.addColorStop(.3, 'rgba(255,255,255,.0)'); q.addColorStop(.38, 'rgba(255,255,255,.22)'); q.addColorStop(.5, 'rgba(255,255,255,.06)'); q.addColorStop(.56, 'rgba(255,255,255,.0)'); g.fillStyle = q; g.fillRect(0, 0, 256, 460); return new THREE.CanvasTexture(c) })()
+const refl = new THREE.Mesh(new THREE.PlaneGeometry(BW - .26, (BW - .26) * 1.8), new THREE.MeshBasicMaterial({ map: sheenTex, transparent: true, depthWrite: false, toneMapped: false })); refl.position.copy(scr.position); refl.position.z += .004; phone.add(refl)
+const silver = new THREE.MeshPhysicalMaterial({ color: 0xbfc4cc, metalness: .8, roughness: .25, envMapIntensity: 1.2 })
+const homeY = -(BH / 2) + .29
+const home = new THREE.Mesh(new THREE.TorusGeometry(.13, .016, 16, 64), silver); home.position.set(0, homeY, BD / 2 + .012); phone.add(home)
+const homeIn = new THREE.Mesh(new THREE.CircleGeometry(.12, 48), new THREE.MeshPhysicalMaterial({ color: 0xeeeeee, roughness: .35, clearcoat: .6 })); homeIn.position.set(0, homeY, BD / 2 + .011); phone.add(homeIn)
+const ear = new THREE.Mesh(new RoundedBoxGeometry(.32, .04, .02, 4, .018), silver); ear.position.set(0, BH / 2 - .25, BD / 2 + .01); phone.add(ear)
+const cam = new THREE.Mesh(new THREE.CircleGeometry(.04, 32), new THREE.MeshPhysicalMaterial({ color: 0x14161c, roughness: .1, clearcoat: 1 })); cam.position.set(-.36, BH / 2 - .25, BD / 2 + .011); phone.add(cam)
+const btn = (y, h, side) => { const b = new THREE.Mesh(new RoundedBoxGeometry(.05, h, .1, 4, .02), silver); b.position.set(side * (BW / 2 + .012), y, 0); phone.add(b) }
+btn(.95, .34, -1); btn(.5, .34, -1); btn(1.3, .14, -1); btn(.8, .42, 1)
+{ const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), q = g.createRadialGradient(128, 128, 0, 128, 128, 128); q.addColorStop(0, 'rgba(0,0,0,.6)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 256, 256)
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 5.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); sh.position.set(.35, -.35, -1.4); sh.rotation.z = n('rz', 9) * Math.PI / 180; scene.add(sh) }
+phone.rotation.set(n('rx', -8) * Math.PI / 180, n('ry', -28) * Math.PI / 180, n('rz', 9) * Math.PI / 180); phone.scale.setScalar(n('sc', 1)); phone.position.set(n('x', 0), n('y', 0), 0)
+// rim lights: pink from behind left, orange from behind right, a cool soft key in front
+const k = new THREE.DirectionalLight(0xfff4ee, n('kl', 1.6)); k.position.set(-2, 3, 5); scene.add(k)
+const pl = new THREE.DirectionalLight(0xff2e7a, n('pk', 4)); pl.position.set(-5, 1, -3); scene.add(pl)
+const ol = new THREE.DirectionalLight(0xff8a2e, n('ok', 3.6)); ol.position.set(5, -1, -3); scene.add(ol)
+scene.add(new THREE.AmbientLight(0x3a1a55, .5))
+const camera = new THREE.PerspectiveCamera(n('fov', 26), W / H, .1, 100); camera.position.set(0, 0, n('cz', 11)); camera.lookAt(0, 0, 0)
+const comp = new EffectComposer(R); comp.addPass(new RenderPass(scene, camera)); comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), n('bloom', .32), .6, n('thr', .86))); comp.addPass(new OutputPass())
+if (Q.get('word')) { const d = document.createElement('div'); d.id = 'w'; d.innerHTML = '<b style="font-size:' + H * n('ws', .26) + 'px">' + Q.get('word') + '</b>' + (Q.get('line') ? '<span>' + Q.get('line') + '</span>' : ''); document.body.appendChild(d) }
+document.fonts.load('40px Pricedown').then(() => {}, () => {}).finally(() => { comp.render(); setTimeout(() => { comp.render(); window.READY = true }, 300) })
+</script></body></html>

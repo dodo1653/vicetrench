@@ -39,13 +39,13 @@ jobs:
           solana cluster-version -u http://127.0.0.1:8899
       - name: Test mint + hot wallet (0.055 SOL)
         run: |
-          MINT=$(RPC=http://127.0.0.1:8899 MASTER=ci-vicepay-master TOKEN_PROGRAM=${{ matrix.token }} node test/setup.mjs | tail -n 1)
+          MINT=$(RPC=http://127.0.0.1:8899 MASTER=ci-vicetrench-master TOKEN_PROGRAM=${{ matrix.token }} node test/setup.mjs | tail -n 1)
           echo "MINT=$MINT" >> $GITHUB_ENV
           echo "test mint $MINT"
       - name: The press (wrangler dev, TEST mode, mock providers)
         run: |
-          npx wrangler dev --port 8787 --var TEST:1 --var MASTER:ci-vicepay-master --var RPC_URL:http://127.0.0.1:8899 \
-            --var VICEPAY_MINT:$MINT --var MIN_HOLD:1000 --var MOCK_STEP_SECS:1 > /tmp/press.log 2>&1 &
+          npx wrangler dev --port 8787 --var TEST:1 --var MASTER:ci-vicetrench-master --var RPC_URL:http://127.0.0.1:8899 \
+            --var VICETRENCH_MINT:$MINT --var MIN_HOLD:1000 --var MOCK_STEP_SECS:1 > /tmp/press.log 2>&1 &
           for i in $(seq 1 90); do curl -s http://127.0.0.1:8787/ >/dev/null && break; sleep 1; done
           curl -s http://127.0.0.1:8787/
       - name: End to end + proof/verify.py

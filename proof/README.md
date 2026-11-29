@@ -1,6 +1,6 @@
-# Checking Vicepay's payouts yourself
+# Checking Vicetrench's payouts yourself
 
-Vicepay pays players in SOL. Every round, the press sends plain SOL transfers from one hot wallet to the players' wallets and lists
+Vicetrench pays players in SOL. Every round, the press sends plain SOL transfers from one hot wallet to the players' wallets and lists
 every transaction at `/payouts`. You don't have to trust that list: `verify.py` reads each transaction from the Solana chain
 and checks it against the list.
 
@@ -14,7 +14,7 @@ and checks it against the list.
 python verify.py --live
 ```
 
-This reads the last 50 rounds from `https://vicepay-press.trenchcounty.workers.dev/payouts`, gets the hot wallet address from
+This reads the last 50 rounds from `https://vicetrench-press.trenchcounty.workers.dev/payouts`, gets the hot wallet address from
 `/stats`, and checks every transaction against Solana mainnet (`https://api.mainnet-beta.solana.com`).
 
 The public RPC limits how fast you can call it. If you hit limits, use your own RPC (any provider works):
@@ -28,7 +28,7 @@ python verify.py --live --rpc https://your-rpc.example.com
 Save `/payouts` to a file and check that (for example a copy someone posted, or an older list):
 
 ```
-curl https://vicepay-press.trenchcounty.workers.dev/payouts > rounds.json
+curl https://vicetrench-press.trenchcounty.workers.dev/payouts > rounds.json
 python verify.py --file rounds.json --hot <hot wallet address>
 ```
 

@@ -13,4 +13,4 @@ http.createServer(async (q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'
   const f = path.join(root, path.normalize(p)); if (!f.startsWith(root)) { r.writeHead(403); return r.end() }
   fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end('not found') } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(b) })
-}).listen(port, '127.0.0.1', () => console.log(`Vicepay phone on http://127.0.0.1:${port}`))
+}).listen(port, '127.0.0.1', () => console.log(`Vicetrench phone on http://127.0.0.1:${port}`))

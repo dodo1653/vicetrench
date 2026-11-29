@@ -1,16 +1,16 @@
-# Vicepay
+# Vicetrench
 
 **The phone for GTA VI. The money is real.**
 
-Vicepay is a phone app you keep next to your console. It holds a Solana wallet, and it pays you real SOL for the GTA VI trophies and achievements you unlock on PlayStation 5 or Xbox. You can also pay friends by gamertag and launch a coin in one tap.
+Vicetrench is a phone app you keep next to your console. It holds a Solana wallet, and it pays you real SOL for the GTA VI trophies and achievements you unlock on PlayStation 5 or Xbox. You can also pay friends by gamertag and launch a coin in one tap.
 
-Nothing is drawn over the game and nothing is modded. The game runs on your console as normal; Vicepay reads your trophies from PlayStation Network or Xbox Live and pays you on Solana. Every payout is a public transaction that anyone can check with one command.
+Nothing is drawn over the game and nothing is modded. The game runs on your console as normal; Vicetrench reads your trophies from PlayStation Network or Xbox Live and pays you on Solana. Every payout is a public transaction that anyone can check with one command.
 
 | | What it does today |
 |---|---|
 | **Wallet** | A wallet is made on your phone the first time you open it. No install, no extension, no sign-up. Back up the key whenever you like. |
 | **Missions** | Link your PSN ID or Xbox gamertag by putting a short code in your profile bio. Every GTA VI trophy you unlock earns points. Every round (6 hours by default), SOL is paid straight to your wallet, split by points. |
-| **Pay** | Send SOL to a PSN ID or Xbox gamertag (once that player has linked Vicepay), or to any address. |
+| **Pay** | Send SOL to a PSN ID or Xbox gamertag (once that player has linked Vicetrench), or to any address. |
 | **Launch** | Create a pump.fun coin from your phone's wallet. Its address ends in `vice`. You get a receipt with the cost and your balance. |
 | **Proof** | Every round with its transactions, and a script that checks them against the chain. |
 
@@ -21,7 +21,7 @@ Nothing is drawn over the game and nothing is modded. The game runs on your cons
 3. At the end of each round, the hot wallet's SOL above a small reserve (for network fees) is the budget. Every player gets `floor(budget × their points / all points this round)` lamports, sent as a plain SOL transfer.
 4. The hot wallet is funded from creator fees. Payouts depend on fees and are never guaranteed.
 
-With `VICEPAY_MINT` set, a wallet must also hold a minimum of $VICEPAY at payout time to be paid. See `press/wrangler.toml`.
+With `VICETRENCH_MINT` set, a wallet must also hold a minimum of $VICETRENCH at payout time to be paid. See `press/wrangler.toml`.
 
 ## Check every payout yourself
 

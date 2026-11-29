@@ -1,4 +1,4 @@
-// Solana helpers for the press: the $VICEPAY mint, holdings (the MIN_HOLD check), the SOL transfers out of the hot wallet.
+// Solana helpers for the press: the $VICETRENCH mint, holdings (the MIN_HOLD check), the SOL transfers out of the hot wallet.
 // A round's payment transaction holds nothing but System Program transfers from the hot wallet (+ the two ComputeBudget
 // instructions that set its priority fee), so anyone can read it on chain and check it (proof/verify.py does).
 import { PublicKey, Transaction, SystemProgram, ComputeBudgetProgram } from '@solana/web3.js'
@@ -10,9 +10,9 @@ const PRIORITY_MICRO = 100_000      // priority fee, micro-lamports per compute 
 
 export async function mintInfo(c, mint) {
   const a = await c.getAccountInfo(new PublicKey(mint))
-  if (!a) throw new Error('VICEPAY_MINT does not exist on this cluster')
+  if (!a) throw new Error('VICETRENCH_MINT does not exist on this cluster')
   const programId = a.owner.equals(TOKEN_2022_PROGRAM_ID) ? TOKEN_2022_PROGRAM_ID : a.owner.equals(TOKEN_PROGRAM_ID) ? TOKEN_PROGRAM_ID : null
-  if (!programId) throw new Error('VICEPAY_MINT is not an SPL token mint')
+  if (!programId) throw new Error('VICETRENCH_MINT is not an SPL token mint')
   return { programId, decimals: a.data[44] }
 }
 

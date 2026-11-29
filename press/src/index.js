@@ -1,10 +1,10 @@
-// Vicepay's press: get paid in SOL to play GTA VI. Players link a PlayStation or Xbox account to a Solana wallet; every GTA VI
+// Vicetrench's press: get paid in SOL to play GTA VI. Players link a PlayStation or Xbox account to a Solana wallet; every GTA VI
 // trophy or achievement they unlock earns points; every round (ROUND_MINS, default 6 h) the SOL in the press hot wallet above
 // RESERVE_SOL is paid straight to the players' wallets, split by the points earned that round. No claim step, no swap: the hot
 // wallet pushes plain System Program transfers, and every transaction is listed in /payouts so anyone can check it on chain.
 //
 //   POST /link/start { platform: psn|xbox, gamer, wallet }          → { code, message, expiresAt, where }   (code bound to gamer + wallet, 30 min)
-//   POST /link/check { platform, gamer, wallet, signature }        the wallet signs `message` ("Vicepay link\n<platform>:<gamer>\n<code>");
+//   POST /link/check { platform, gamer, wallet, signature }        the wallet signs `message` ("Vicetrench link\n<platform>:<gamer>\n<code>");
 //                                                                  the press reads the profile (PSN About me / Xbox bio) for the code → linked
 //   GET  /stats                                                    { players, pointsTotal, pointsThisRound, trophies, paidTotalLamports, rounds,
 //                                                                    poolLamports, nextRoundAt, hot, mint, minHold, mock }
@@ -20,14 +20,14 @@
 //   GET  /payouts/:round                                           one round, the same shape (404 when there is no such round)
 //   Admin (Authorization: Bearer <ADMIN_KEY or the key derived from MASTER>): POST /admin/round, POST /admin/poll, GET /admin/state,
 //   POST /admin/unlink { platform, gamer }
-// Amounts are lamports (integers; 1 SOL = 1,000,000,000); `hold` is whole $VICEPAY; times are ms since the epoch. Records from the
+// Amounts are lamports (integers; 1 SOL = 1,000,000,000); `hold` is whole $VICETRENCH; times are ms since the epoch. Records from the
 // mock provider carry mock: true.
 //
 // A round, step by step (runs at every ROUND_MINS boundary of UTC time, e.g. 00:00 / 06:00 / 12:00 / 18:00 for 360):
 //   1. points: every payable trophy not yet in a round (unlocked after its account was linked). None → 'skipped'.
 //   2. budget = hot wallet balance − RESERVE_SOL. Under MIN_ROUND_SOL → 'skipped', nothing is touched: the points carry over.
-//   3. eligibility: with VICEPAY_MINT set, a wallet must hold MIN_HOLD whole tokens right now (any token account of the mint);
-//      with VICEPAY_MINT empty there is no hold check and everyone with points is paid. Ineligible accounts' points are dropped
+//   3. eligibility: with VICETRENCH_MINT set, a wallet must hold MIN_HOLD whole tokens right now (any token account of the mint);
+//      with VICETRENCH_MINT empty there is no hold check and everyone with points is paid. Ineligible accounts' points are dropped
 //      for good (recorded with eligible = 0 under excludedAccounts).
 //   4. split: lamports = floor(budget × account points / eligible points), per account; the rounding dust stays in the hot wallet.
 //      A wallet that does not exist on chain yet must receive at least the rent minimum (890,880 lamports) or the transfer fails:
@@ -52,14 +52,14 @@ const json = (b, s = 200, cache = 'no-store') => new Response(JSON.stringify(b, 
 const clean = (s, n = 40) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n)
 const keyOf = (g) => clean(g).toLowerCase()
 const CODE_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
-const newCode = () => 'VP-' + Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => CODE_ABC[b % 32]).join('')
+const newCode = () => 'VT-' + Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => CODE_ABC[b % 32]).join('')
 const MIN = 60000, HOUR = 60 * MIN
 const CODE_TTL = 30 * MIN
 const BATCH = 20                    // accounts polled per alarm
 const MAX_FAILS = 3                 // a payment batch that fails on chain this often is voided (its SOL and points carry over)
 const LAMP = 1_000_000_000
 const pk = (s) => { try { return new PublicKey(String(s).trim()).toBase58() } catch { throw new Error('that is not a Solana wallet address') } }
-export const linkMessage = (platform, gamer, code) => `Vicepay link\n${platform}:${gamer}\n${code}`
+export const linkMessage = (platform, gamer, code) => `Vicetrench link\n${platform}:${gamer}\n${code}`
 const WHERE = { psn: 'PlayStation: Profile > Edit profile > About me', xbox: 'Xbox: Profile > Customize profile > Bio' }
 const sol = (v, d) => BigInt(Math.round((+(v ?? d)) * LAMP))
 
@@ -87,7 +87,7 @@ function slots(t, ms) { const last = Math.floor(t / ms) * ms; return { last, nex
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors })
-    return env.PRESS.get(env.PRESS.idFromName('vicepay-1')).fetch(req)
+    return env.PRESS.get(env.PRESS.idFromName('vicetrench-1')).fetch(req)
   },
 }
 
@@ -137,7 +137,7 @@ export class Press extends DurableObject {
   get master() { if (!this.env.MASTER) throw new Error('MASTER is not set'); return this.env.MASTER }
   get pollMs() { return Math.max(1, +(this.env.POLL_SECS || 1800)) * 1000 }
   get roundMs() { return Math.max(1, +(this.env.ROUND_MINS || 360)) * MIN }
-  get mint() { return String(this.env.VICEPAY_MINT || '').trim() }
+  get mint() { return String(this.env.VICETRENCH_MINT || '').trim() }
   get reserve() { return sol(this.env.RESERVE_SOL, 0.05) }
   get minRound() { return sol(this.env.MIN_ROUND_SOL, 0.01) }
   async hot() { return this.hotKp || (this.hotKp = await hotKey(this.master)) }
@@ -151,7 +151,7 @@ export class Press extends DurableObject {
     try {
       if (!this.armed && !this.test) { this.armed = true; await this.schedule() }
       if (this.mint && !this.mi) await this.mintMeta().then((m) => this.kv.set('mint:decimals', m.decimals)).catch(() => {})
-      if (p === '/') return json({ vicepay: 'press' })
+      if (p === '/') return json({ vicetrench: 'press' })
       if (p === '/stats') return json(await this.stats(), 200, 'public, max-age=10')
       if (p === '/board') return json(this.board(q.get('limit'), q.get('platform')), 200, 'public, max-age=10')
       if (p === '/feed') return json(this.feed(), 200, 'public, max-age=10')
@@ -321,7 +321,7 @@ export class Press extends DurableObject {
     const bal = BigInt(await this.c.getBalance(hot.publicKey, 'confirmed'))
     const budget = bal > this.reserve ? bal - this.reserve : 0n
     if (budget < this.minRound) return rec('skipped', { budget, note: 'budget below MIN_ROUND_SOL: the points carry over' })
-    // 3) who may be paid: holds MIN_HOLD $VICEPAY right now (no check without VICEPAY_MINT); never an executable account
+    // 3) who may be paid: holds MIN_HOLD $VICETRENCH right now (no check without VICETRENCH_MINT); never an executable account
     const wallets = [...new Set(pts.map((r) => r.wallet))]
     let holds = new Map(), minRaw = 0n
     if (this.mint) {

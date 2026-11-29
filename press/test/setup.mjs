@@ -1,16 +1,16 @@
-// CI setup on a local validator: a test $VICEPAY mint (classic SPL or Token-2022, TOKEN_PROGRAM=spl|2022) and the press hot wallet
+// CI setup on a local validator: a test $VICETRENCH mint (classic SPL or Token-2022, TOKEN_PROGRAM=spl|2022) and the press hot wallet
 // (derived from MASTER exactly as the press does), funded with RESERVE_SOL + 0.005 SOL: under MIN_ROUND_SOL, so the first round is
 // skipped and its points carry over. Writes the state to $STATE (default ./.e2e-state.json) and prints the mint.
 // PAYER_KEYPAIR=<keypair.json> funds everything from that key instead of the faucet (for a validator started with --mint <its pubkey>,
 // e.g. on Windows, where the faucet needs a default wallet). MINT_KEYPAIR=<keypair.json> creates the test mint at that address, so the
-// press can be started (with VICEPAY_MINT) before the validator is up.
+// press can be started (with VICETRENCH_MINT) before the validator is up.
 import { Connection, Keypair, LAMPORTS_PER_SOL, Transaction, SystemProgram } from '@solana/web3.js'
 import { createMint, TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID } from '@solana/spl-token'
 import { writeFileSync, readFileSync } from 'node:fs'
 import { hotKey } from '../src/keys.js'
 
 const RPC = process.env.RPC || 'http://127.0.0.1:8899'
-const MASTER = process.env.MASTER || 'ci-vicepay-master'
+const MASTER = process.env.MASTER || 'ci-vicetrench-master'
 const STATE = process.env.STATE || '.e2e-state.json'
 const programId = process.env.TOKEN_PROGRAM === '2022' ? TOKEN_2022_PROGRAM_ID : TOKEN_PROGRAM_ID
 const c = new Connection(RPC, 'confirmed')

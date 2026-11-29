@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vicepay proof verifier: checks every round the press says it paid against the Solana chain itself.
+"""Vicetrench proof verifier: checks every round the press says it paid against the Solana chain itself.
 
 Standard library only (Python 3.11+). Nothing to install, no keys, read-only.
 
@@ -25,7 +25,7 @@ import urllib.request
 
 SYSTEM = "11111111111111111111111111111111"
 COMPUTE_BUDGET = "ComputeBudget111111111111111111111111111111"
-DEFAULT_API = "https://vicepay-press.trenchcounty.workers.dev/payouts"
+DEFAULT_API = "https://vicetrench-press.trenchcounty.workers.dev/payouts"
 DEFAULT_RPC = "https://api.mainnet-beta.solana.com"
 B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
@@ -43,7 +43,7 @@ def b58decode(s):
 
 def http_json(url, body=None, tries=6):
     data = json.dumps(body).encode() if body is not None else None
-    headers = {"content-type": "application/json", "accept": "application/json", "user-agent": "vicepay-verify/1"}
+    headers = {"content-type": "application/json", "accept": "application/json", "user-agent": "vicetrench-verify/1"}
     for i in range(tries):
         try:
             req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
@@ -161,7 +161,7 @@ def check_round(rpc, rnd, hot, commitment, wait, seen):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Check Vicepay's payouts against the Solana chain.")
+    ap = argparse.ArgumentParser(description="Check Vicetrench's payouts against the Solana chain.")
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--live", action="store_true", help="read the rounds from the live press (--api)")
     src.add_argument("--file", help="read the rounds from a JSON file (the /payouts list, one round, or { hot, rounds })")

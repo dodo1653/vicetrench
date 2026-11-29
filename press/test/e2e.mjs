@@ -6,9 +6,9 @@
 //
 // Run (Windows paths shown; CI uses the same steps):
 //   solana-test-validator --reset --quiet --ledger <tmp>/ledger     (Windows: add --log --ticks-per-slot 128 --mint <payer pubkey>, PAYER_KEYPAIR below, SKIP_EXPIRY=1)
-//   RPC=http://127.0.0.1:8899 MASTER=ci-vicepay-master node test/setup.mjs                   → prints the test mint
-//   npx wrangler dev --port 8787 --var TEST:1 --var MASTER:ci-vicepay-master --var RPC_URL:http://127.0.0.1:8899 \
-//     --var VICEPAY_MINT:<mint> --var MIN_HOLD:1000 --var MOCK_STEP_SECS:1
+//   RPC=http://127.0.0.1:8899 MASTER=ci-vicetrench-master node test/setup.mjs                   → prints the test mint
+//   npx wrangler dev --port 8787 --var TEST:1 --var MASTER:ci-vicetrench-master --var RPC_URL:http://127.0.0.1:8899 \
+//     --var VICETRENCH_MINT:<mint> --var MIN_HOLD:1000 --var MOCK_STEP_SECS:1
 //   RPC=http://127.0.0.1:8899 API=http://127.0.0.1:8787 node test/e2e.mjs                      (PYTHON=python3 if needed)
 import { Connection, Keypair, Transaction, SystemProgram, PublicKey } from '@solana/web3.js'
 import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction, createMintToInstruction, mintTo, createInitializeAccountInstruction, getAccountLenForMint, getMint, TOKEN_2022_PROGRAM_ID } from '@solana/spl-token'
@@ -73,12 +73,12 @@ const A = Keypair.generate(), B = Keypair.generate(), C = Keypair.generate(), E 
 
 console.log('linking')
 const sA = await api('/link/start', { platform: 'psn', gamer: 'testAlpha', wallet: A.publicKey.toBase58() })
-ok(sA.status === 200 && /^VP-[2-9A-HJ-NP-Z]{4}$/.test(sA.j.code) && sA.j.message === `Vicepay link\npsn:testAlpha\n${sA.j.code}` && sA.j.expiresAt > Date.now() + 29 * 60000, 'start: a VP- code, the message to sign, 30 min', sA.j)
+ok(sA.status === 200 && /^VT-[2-9A-HJ-NP-Z]{4}$/.test(sA.j.code) && sA.j.message === `Vicetrench link\npsn:testAlpha\n${sA.j.code}` && sA.j.expiresAt > Date.now() + 29 * 60000, 'start: a VT- code, the message to sign, 30 min', sA.j)
 let r = await api('/link/check', { platform: 'psn', gamer: 'testAlpha', wallet: A.publicKey.toBase58(), signature: sign(E, sA.j.message) })
 ok(r.status === 400 && /signature/.test(r.j.error), 'check: a signature from another wallet is refused', r.j)
-r = await api('/link/check', { platform: 'psn', gamer: 'testAlpha', wallet: A.publicKey.toBase58(), signature: sign(A, sA.j.message.replace(sA.j.code, 'VP-2222')) })
+r = await api('/link/check', { platform: 'psn', gamer: 'testAlpha', wallet: A.publicKey.toBase58(), signature: sign(A, sA.j.message.replace(sA.j.code, 'VT-2222')) })
 ok(r.status === 400 && /signature/.test(r.j.error), 'check: a signature over another code is refused', r.j)
-await api('/test/bio', { platform: 'psn', gamer: 'testAlpha', bio: 'my code is VP-ZZZZ' })
+await api('/test/bio', { platform: 'psn', gamer: 'testAlpha', bio: 'my code is VT-ZZZZ' })
 r = await api('/link/check', { platform: 'psn', gamer: 'testAlpha', wallet: A.publicKey.toBase58(), signature: sign(A, sA.j.message) })
 ok(r.status === 400 && /is not in your About me/.test(r.j.error), 'check: a profile with the wrong code is refused', r.j)
 await api('/test/bio', { platform: 'psn', gamer: 'testAlpha', bio: null })
