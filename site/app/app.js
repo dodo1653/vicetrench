@@ -162,5 +162,5 @@
   refresh(); setInterval(refresh, 30000)
   const start = (location.hash || '').slice(1); if (start && $('v-' + start)) go(start)
   // first open on a phone: one line on what this is
-  if (matchMedia('(max-width:820px)').matches && !localStorage.getItem('vicepay-hi')) { try { localStorage.setItem('vicepay-hi', '1') } catch {} sheet('Vicepay', '<p>The phone for GTA VI. The money is real.</p><p>This is your wallet; it was just made on this phone. Link your PlayStation or Xbox in Missions and real GTA VI trophies pay SOL every round.</p>') }
+  if (window.top === window && matchMedia('(max-width:820px)').matches && !localStorage.getItem('vicepay-hi')) { try { localStorage.setItem('vicepay-hi', '1') } catch {} sheet('Vicepay', '<p>The phone for GTA VI. The money is real.</p><p>This is your wallet; it was just made on this phone. Link your PlayStation or Xbox in Missions and real GTA VI trophies pay SOL every round.</p>') }
 })()

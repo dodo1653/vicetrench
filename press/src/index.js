@@ -131,6 +131,9 @@ export class Press extends DurableObject {
     this.busy = new Set()
   }
   get test() { return this.env.TEST === '1' }
+  // mock trophies earn points on the board but are only PAID in test mode or with PAY_MOCK=1 (a devnet trial): a live press with no
+  // PlayStation / Xbox key must never pay real SOL for example trophies
+  get payMock() { return this.test || this.env.PAY_MOCK === '1' }
   get master() { if (!this.env.MASTER) throw new Error('MASTER is not set'); return this.env.MASTER }
   get pollMs() { return Math.max(1, +(this.env.POLL_SECS || 1800)) * 1000 }
   get roundMs() { return Math.max(1, +(this.env.ROUND_MINS || 360)) * MIN }
@@ -273,7 +276,7 @@ export class Press extends DurableObject {
       const at = Math.min(+t.at || now, now)
       const cur = this.sql.exec(`INSERT OR IGNORE INTO trophies (platform, gkey, tid, name, grade, gamerscore, rarity, at, points, payable, round_id, mock, seen_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`, a.platform, a.gkey, String(t.tid), clean(t.name, 80), t.grade, t.gamerscore ?? null,
-        t.rarity ?? null, at, pts, at >= a.linked_at ? 1 : 0, t.mock ? 1 : 0, now)
+        t.rarity ?? null, at, pts, at >= a.linked_at && (!t.mock || this.payMock) ? 1 : 0, t.mock ? 1 : 0, now)
       cur.toArray()
       n += cur.rowsWritten > 0 ? 1 : 0
     }

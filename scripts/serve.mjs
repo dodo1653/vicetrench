@@ -1,6 +1,6 @@
-// A tiny static server for the phone app: node scripts/serve.mjs [port]  ->  http://127.0.0.1:8080
+// A tiny static server for the site and the app: node scripts/serve.mjs [port]  ->  http://127.0.0.1:8080 (app at /app/)
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'phone'), port = +(process.argv[2] || 8080)
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'site'), port = +(process.argv[2] || 8080)
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.wasm': 'application/wasm', '.json': 'application/json', '.webmanifest': 'application/manifest+json' }
 const UP = process.env.UPLOAD_URL   // optional: where POST /api/r (Launch's picture + metadata upload) is forwarded
 http.createServer(async (q, r) => {

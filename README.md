@@ -36,13 +36,13 @@ python verify.py --live
 
 Requirements: Node.js 22+, Python 3.11+.
 
-**The phone** (static files, no build step):
+**The site and the phone** (static files, no build step):
 
 ```sh
-node scripts/serve.mjs          # http://127.0.0.1:8080
+node scripts/serve.mjs          # site on http://127.0.0.1:8080, the phone app on /app/
 ```
 
-Open it in a phone-sized browser window or on your phone over your local network. Running locally, it talks to a press on `http://127.0.0.1:8787`.
+Open `/app/` in a phone-sized browser window or on your phone over your local network. Running locally, it talks to a press on `http://127.0.0.1:8787`.
 
 Launch uploads the coin's picture and metadata through `/api/r` before creating the coin. Point it at any uploader that returns `{ uri, image }` with `UPLOAD_URL=https://your-uploader/api/r node scripts/serve.mjs`.
 
@@ -54,7 +54,7 @@ npm install
 npx wrangler dev                # mock trophies until NPSSO / OPENXBL_KEY are set
 ```
 
-With no PlayStation or Xbox keys, the press runs a mock provider: a linked account whose name starts with `test` earns an example trophy every few minutes, so you can watch a full round end to end. Point `RPC_URL` at devnet and fund the hot wallet (`hot` in `/stats`) with devnet SOL to see real transfers without real money.
+With no PlayStation or Xbox keys, the press runs a mock provider: a linked account earns an example trophy every few minutes, so you can watch a full round end to end. Example trophies are **never paid** unless you set `PAY_MOCK=1` (for a devnet trial), so a live press without keys can't pay SOL for them. Point `RPC_URL` at devnet and fund the hot wallet (`hot` in `/stats`) with devnet SOL to see real transfers without real money.
 
 **The tests** run on a local Solana validator with the press in test mode (`wrangler dev` with `TEST=1`, mock providers). The exact steps (validator, test mint, hot wallet, wrangler, `npm run e2e`, then `verify.py` on the rounds it produced) are in [`.github/workflows/press.yml`](.github/workflows/press.yml), which runs them on every push.
 
@@ -77,11 +77,11 @@ Amounts are lamports (1 SOL = 1,000,000,000), times are milliseconds since the e
 ## Layout
 
 ```
-phone/    the app: wallet, missions, pay, launch, proof (plain HTML/JS)
+site/     the website (index.html) and the phone app (site/app: wallet, missions, pay, launch, proof; plain HTML/JS)
 press/    the backend: linking, trophy polling, rounds, payouts (Cloudflare Worker)
 proof/    verify.py and how to use it
 brand/    the mark
-scripts/  a tiny static server for the phone
+scripts/  a tiny static server for the site
 ```
 
 ## Deploying the press

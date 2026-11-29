@@ -24,6 +24,7 @@ POLL_SECS = "1800"         # every linked account is polled every 30 min (batche
 GTA_PSN_NPCOMMID = ""      # the GTA VI trophy list; before release a GTA V id for testing (PS4 GTA V: NPWR06221_00 with GTA_PSN_SERVICE = "trophy")
 GTA_PSN_SERVICE = "trophy2"   # trophy2 for PS5 titles, trophy for PS4 titles
 GTA_XBOX_TITLEID = ""      # the GTA VI Xbox title id (decimal); a GTA V title id for testing
+PAY_MOCK = "0"              # 1 = mock trophies are paid too (devnet trials only). A live press never pays example trophies.
 MOCK_STEP_SECS = "1800"    # mock provider: one example trophy per ~30 min per linked account
 # secrets (wrangler secret put ...):
 #   MASTER       derives the hot wallet (vicepay-hot-1) and the admin key; keep it safe, it IS the hot wallet (GET /stats → hot)
