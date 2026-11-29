@@ -72,6 +72,7 @@ const ol = new THREE.DirectionalLight(0xff8a2e, n('ok', 3.6)); ol.position.set(5
 scene.add(new THREE.AmbientLight(0x3a1a55, .5))
 const camera = new THREE.PerspectiveCamera(n('fov', 26), W / H, .1, 100); camera.position.set(0, 0, n('cz', 11)); camera.lookAt(0, 0, 0)
 const comp = new EffectComposer(R); comp.addPass(new RenderPass(scene, camera)); comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), n('bloom', .32), .6, n('thr', .86))); comp.addPass(new OutputPass())
+if (Q.get('word') && Q.get('wpos') === 'bottom') document.head.insertAdjacentHTML('beforeend', '<style>#w{left:0;right:0;top:auto;bottom:' + n('wb', 7) + '%;transform:none;text-align:center}#w b{letter-spacing:.02em;text-shadow:0 .06em 0 #3a0f55,0 0 .6em #ff2e7a40}</style>')
 if (Q.get('word')) { const d = document.createElement('div'); d.id = 'w'; d.innerHTML = '<b style="font-size:' + H * n('ws', .26) + 'px">' + Q.get('word') + '</b>' + (Q.get('line') ? '<span>' + Q.get('line') + '</span>' : ''); document.body.appendChild(d) }
 document.fonts.load('40px Pricedown').then(() => {}, () => {}).finally(() => { comp.render(); setTimeout(() => { comp.render(); window.READY = true }, 300) })
 </script></body></html>
