@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vicepay | The phone for GTA VI</title>
+<meta name="description" content="The phone for GTA VI. The money is real. A wallet on your phone, real GTA VI trophies pay SOL, pay friends by gamertag, launch a coin in one tap.">
+<meta property="og:title" content="Vicepay"><meta property="og:description" content="The phone for GTA VI. The money is real.">
+<meta property="og:image" content="/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0612"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/fav.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=1">
+</head><body>
+<div class="page">
+  <section class="side">
+    <img class="sicon" src="/icon-192.png" alt="">
+    <h1>Vicepay</h1>
+    <p class="lede">The phone for GTA VI.<br><span>The money is real.</span></p>
+    <ul class="pts">
+      <li><b>A wallet on your phone.</b> Nothing to install. Open it and it's there.</li>
+      <li><b>Real trophies pay SOL.</b> Unlock a GTA VI trophy on PS5 or Xbox, get paid every round.</li>
+      <li><b>Pay friends by gamertag.</b> Send SOL to a PSN or Xbox name.</li>
+      <li><b>Launch a coin in one tap.</b> Straight from the phone, with a receipt.</li>
+    </ul>
+    <button class="ca" id="ca" hidden><b>CA</b><span id="ca-t"></span><em>Copy</em></button>
+    <div class="links"><a id="gh" target="_blank" rel="noopener">GitHub</a><a id="xl" target="_blank" rel="noopener" hidden>X</a><span>Built on Solana.</span></div>
+    <p class="fine">Independent project. Not affiliated with Rockstar Games or Take-Two. Payouts come from fees and are never guaranteed.</p>
+  </section>
+
+  <div class="device"><div class="screen" id="screen">
+    <div class="status"><b id="clock">9:41</b><span class="isl"></span><i class="sig"></i></div>
+    <div class="wall"></div>
+    <!-- home -->
+    <section class="view home on" id="v-home">
+      <div class="today"><p id="date"></p><h2 id="bal-home">— SOL</h2><small id="addr-home">Your wallet</small></div>
+      <div class="grid" id="grid"></div>
+      <div class="dock" id="dock"></div>
+    </section>
+    <!-- apps -->
+    <section class="view app" id="v-wallet"><header><button class="back">‹</button><h3>Wallet</h3><span></span></header><div class="body">
+      <div class="card big"><small>Balance</small><h2 id="w-bal">— SOL</h2><p id="w-usd">&nbsp;</p></div>
+      <button class="addr" id="w-addr"><span id="w-addr-t">…</span><em>Copy</em></button>
+      <div class="row2"><button class="pill" data-go="pay">Send</button><button class="pill" id="w-recv">Receive</button></div>
+      <h4>Activity</h4><div class="list" id="w-act"><p class="empty">No activity yet.</p></div>
+      <button class="link" id="w-backup">Back up your key</button>
+    </div></section>
+
+    <section class="view app" id="v-missions"><header><button class="back">‹</button><h3>Missions</h3><span></span></header><div class="body">
+      <div class="card hero"><small>This round</small><h2 id="m-pts">0 pts</h2><p id="m-next">Rounds pay every 6 hours.</p></div>
+      <div id="m-link">
+        <h4>Link your console</h4>
+        <div class="seg" id="m-plat"><button class="on" data-v="psn">PlayStation</button><button data-v="xbox">Xbox</button></div>
+        <label class="in"><input id="m-gamer" placeholder="Your PSN ID" autocomplete="off" spellcheck="false"></label>
+        <button class="pill wide" id="m-start">Get my code</button>
+        <div class="code" id="m-code" hidden><p>Put this code in your <b id="m-where"></b>, then check.</p><h2 id="m-code-t"></h2><button class="pill wide" id="m-check">Check</button></div>
+      </div>
+      <div id="m-linked" hidden><div class="card"><small>Linked</small><h3 id="m-who"></h3><p id="m-paid"></p></div></div>
+      <p class="note" id="m-note">Every real GTA VI trophy you unlock earns points. Each round, SOL is paid straight to your wallet, split by points.</p>
+      <h4>Latest unlocks</h4><div class="list" id="m-feed"><p class="empty">Rounds start at launch.</p></div>
+    </div></section>
+
+    <section class="view app" id="v-pay"><header><button class="back">‹</button><h3>Pay</h3><span></span></header><div class="body">
+      <div class="seg" id="p-kind"><button class="on" data-v="psn">PSN</button><button data-v="xbox">Xbox</button><button data-v="addr">Address</button></div>
+      <label class="in"><input id="p-to" placeholder="Their PSN ID" autocomplete="off" spellcheck="false"></label>
+      <p class="note" id="p-who">&nbsp;</p>
+      <label class="in amt"><input id="p-amt" inputmode="decimal" placeholder="0.00"><span>SOL</span></label>
+      <button class="pill wide" id="p-send">Send</button>
+      <p class="note" id="p-note">Gamertags work once that player has linked Vicepay.</p>
+    </div></section>
+
+    <section class="view app" id="v-launch"><header><button class="back">‹</button><h3>Launch</h3><span></span></header><div class="body">
+      <div id="l-form">
+        <label class="drop" id="l-drop"><input type="file" accept="image/*" id="l-img" hidden><span>Add a picture</span></label>
+        <label class="in"><input id="l-name" maxlength="32" placeholder="Name" autocomplete="off"></label>
+        <label class="in"><span class="u">$</span><input id="l-tk" maxlength="10" placeholder="TICKER" autocomplete="off" style="text-transform:uppercase"></label>
+        <label class="in amt"><input id="l-buy" inputmode="decimal" placeholder="First buy (optional)"><span>SOL</span></label>
+        <p class="note" id="l-cost">Creating a coin costs about 0.02 SOL. Its address ends in <b>vice</b>.</p>
+        <button class="pill wide hot" id="l-go">Launch on pump.fun</button>
+      </div>
+      <div class="receipt" id="l-rcpt" hidden></div>
+    </div></section>
+
+    <section class="view app" id="v-proof"><header><button class="back">‹</button><h3>Proof</h3><span></span></header><div class="body">
+      <div class="card"><small>Paid to players</small><h2 id="r-total">— SOL</h2><p id="r-sub">Every payout is a Solana transaction.</p></div>
+      <h4>Rounds</h4><div class="list" id="r-list"><p class="empty">The first round runs after launch.</p></div>
+      <a class="link" id="r-gh" target="_blank" rel="noopener">Verify it yourself on GitHub</a>
+    </div></section>
+
+    <div class="sheet" id="sheet" hidden><div class="sh-in"><h3 id="sh-t"></h3><div id="sh-b"></div><button class="pill wide" id="sh-x">Done</button></div></div>
+    <div class="toast" id="toast"></div>
+  </div></div>
+</div>
+<script src="/config.js"></script>
+<script src="/assets/w3.js"></script>
+<script src="/assets/engine.js"></script>
+<script src="/assets/launcher.js"></script>
+<script src="/app.js?v=1"></script>
+</body></html>

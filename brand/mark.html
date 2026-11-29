@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800&family=Inter:wght@600&display=block" rel="stylesheet"><style>html,body{margin:0;overflow:hidden;background:#000}svg{display:block}</style></head><body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// Vicepay mark (Stelo recipe): ONE flat white mark on one deep brand colour, soft light blooming from the two bottom corners, fine grain.
+// The mark reads "VI": the V is a payment tick, the I is a phone (its island cut out). GTA VI + paid + phone.
+// ?w=&h=&mx= (mark centre x 0..1) &ms= (mark height as share of frame) &word=&line=
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 1500), H = +(Q.get('h') || 1500)
+const ms = +(Q.get('ms') || .4), mh = H * ms, mx = W * +(Q.get('mx') || .5), my = H * +(Q.get('my') || .5)
+// the mark in a 1000 x 1000 box (the drawn part spans x 140..860, y 230..770)
+const MARK = `
+  <path d="M112 452 L240 452 L368 642 L556 230 L682 230 L440 770 L318 770 Z"/>
+  <path fill-rule="evenodd" d="M766 230 h80 a58 58 0 0 1 58 58 v424 a58 58 0 0 1 -58 58 h-80 a58 58 0 0 1 -58 -58 v-424 a58 58 0 0 1 58 -58 Z M774 262 a15 15 0 0 0 0 30 h64 a15 15 0 0 0 0 -30 Z"/>`
+const sc = mh / 540, ox = mx - 508 * sc, oy = my - 500 * sc
+const word = Q.get('word'), line = Q.get('line') || ''
+document.getElementById('s').outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<defs>
+  <radialGradient id="g" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#3a0d4f"/><stop offset=".6" stop-color="#22072f"/><stop offset="1" stop-color="#14041c"/></radialGradient>
+  <radialGradient id="l1" cx=".06" cy="1" r=".5"><stop offset="0" stop-color="#ff2e7a" stop-opacity=".85"/><stop offset="1" stop-color="#ff3d7f" stop-opacity="0"/></radialGradient>
+  <radialGradient id="l2" cx=".94" cy="1" r=".5"><stop offset="0" stop-color="#ff8a2e" stop-opacity=".8"/><stop offset="1" stop-color="#ff9a3d" stop-opacity="0"/></radialGradient>
+  <filter id="blur"><feGaussianBlur stdDeviation="${Math.min(W, H) * .04}"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter>
+</defs>
+<rect width="${W}" height="${H}" fill="url(#g)"/>
+<g filter="url(#blur)"><rect width="${W}" height="${H}" fill="url(#l1)"/><rect width="${W}" height="${H}" fill="url(#l2)"/></g>
+<g fill="#fff" transform="translate(${ox} ${oy}) scale(${sc})">${MARK}</g>
+${word ? `<text x="${W * +(Q.get('tx') || .5)}" y="${H * .52}" fill="#fff" font-family="Inter Tight, Inter, sans-serif" font-weight="800" font-size="${H * +(Q.get('ws') || .2)}" letter-spacing="${-H * .006}" dominant-baseline="middle">${word}</text>` : ''}
+${line ? `<text x="${W * +(Q.get('tx') || .5) + H * .01}" y="${H * .7}" fill="#ffffffa8" font-family="Inter, sans-serif" font-weight="600" font-size="${H * .058}">${line}</text>` : ''}
+<rect width="${W}" height="${H}" filter="url(#grain)"/>
+</svg>`
+document.fonts.ready.then(() => { window.READY = true })
+</script></body></html>

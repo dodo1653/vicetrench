@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env*
+.vercel/
+.e2e-*
+*.log
+brand/bs.png
+brand/mcheck.png
+brand/ticker-1500.png
+phone/vercel.json

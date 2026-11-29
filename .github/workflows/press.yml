@@ -1,0 +1,56 @@
+name: press
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+# The full end to end, including the blockhash-expiry retry (skipped on Windows, where solana-test-validator stops at its first snapshot)
+# and proof/verify.py against every round the test produced.
+jobs:
+  press:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        token: [spl, '2022']
+    defaults:
+      run:
+        working-directory: press
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: press/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci --no-audit --no-fund
+      - name: Solana CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
+      - name: Validator
+        run: |
+          solana-test-validator --reset --quiet --ledger /tmp/ledger > /tmp/validator.log 2>&1 &
+          for i in $(seq 1 90); do solana cluster-version -u http://127.0.0.1:8899 >/dev/null 2>&1 && break; sleep 1; done
+          solana cluster-version -u http://127.0.0.1:8899
+      - name: Test mint + hot wallet (0.055 SOL)
+        run: |
+          MINT=$(RPC=http://127.0.0.1:8899 MASTER=ci-vicepay-master TOKEN_PROGRAM=${{ matrix.token }} node test/setup.mjs | tail -n 1)
+          echo "MINT=$MINT" >> $GITHUB_ENV
+          echo "test mint $MINT"
+      - name: The press (wrangler dev, TEST mode, mock providers)
+        run: |
+          npx wrangler dev --port 8787 --var TEST:1 --var MASTER:ci-vicepay-master --var RPC_URL:http://127.0.0.1:8899 \
+            --var VICEPAY_MINT:$MINT --var MIN_HOLD:1000 --var MOCK_STEP_SECS:1 > /tmp/press.log 2>&1 &
+          for i in $(seq 1 90); do curl -s http://127.0.0.1:8787/ >/dev/null && break; sleep 1; done
+          curl -s http://127.0.0.1:8787/
+      - name: End to end + proof/verify.py
+        run: RPC=http://127.0.0.1:8899 API=http://127.0.0.1:8787 PYTHON=python node test/e2e.mjs
+      - name: Logs on failure
+        if: failure()
+        working-directory: .
+        run: tail -n 120 /tmp/press.log || true; tail -n 40 /tmp/validator.log || true

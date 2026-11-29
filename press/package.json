@@ -1,0 +1,22 @@
+{
+  "name": "vicepay-press",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "setup": "node test/setup.mjs",
+    "e2e": "node test/e2e.mjs"
+  },
+  "dependencies": {
+    "@solana/spl-token": "0.4.14",
+    "@solana/web3.js": "1.98.4",
+    "bs58": "6.0.0",
+    "tweetnacl": "1.0.3"
+  },
+  "devDependencies": {
+    "wrangler": "4.163.0"
+  },
+  "overrides": {
+    "rpc-websockets": "9.0.4"
+  }
+}

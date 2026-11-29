@@ -1,0 +1,33 @@
+name = "vicepay-press"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "PRESS"
+class_name = "Press"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Press"]
+
+[vars]
+RPC_URL = "https://solana-rpc.publicnode.com"   # use a paid RPC in production (each round reads every paid wallet and sends the transfers)
+VICEPAY_MINT = ""          # the $VICEPAY mint. Empty = NO hold check: every account with points is paid (a config choice, e.g. before launch).
+                           # Set = a wallet must hold MIN_HOLD whole tokens at payout time; accounts below it are excluded and their points dropped.
+MIN_HOLD = "100000"        # whole $VICEPAY a wallet must hold at payout time (only with VICEPAY_MINT set)
+ROUND_MINS = "360"         # a round every 6 h, on UTC boundaries (00:00, 06:00, 12:00, 18:00)
+RESERVE_SOL = "0.05"       # SOL the hot wallet always keeps for network fees; everything above it is the round's budget
+MIN_ROUND_SOL = "0.01"     # a budget below this skips the round; the points carry over to the next one
+POLL_SECS = "1800"         # every linked account is polled every 30 min (batches of 20, backoff on errors up to 12 h)
+GTA_PSN_NPCOMMID = ""      # the GTA VI trophy list; before release a GTA V id for testing (PS4 GTA V: NPWR06221_00 with GTA_PSN_SERVICE = "trophy")
+GTA_PSN_SERVICE = "trophy2"   # trophy2 for PS5 titles, trophy for PS4 titles
+GTA_XBOX_TITLEID = ""      # the GTA VI Xbox title id (decimal); a GTA V title id for testing
+MOCK_STEP_SECS = "1800"    # mock provider: one example trophy per ~30 min per linked account
+# secrets (wrangler secret put ...):
+#   MASTER       derives the hot wallet (vicepay-hot-1) and the admin key; keep it safe, it IS the hot wallet (GET /stats → hot)
+#   NPSSO        PlayStation sign-in cookie (https://ca.account.sony.com/api/v1/ssocookie while logged in); without it PSN runs on the mock
+#   OPENXBL_KEY  xbl.io API key; without it Xbox runs on the mock
+#   ADMIN_KEY    optional Bearer token for /admin routes (the key derived from MASTER always works too)
+# MOCK = "1" forces the mock provider on both platforms; TEST = "1" (CI only) adds /test routes and turns off the automatic clock.
