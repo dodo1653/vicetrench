@@ -14,7 +14,7 @@ new_sqlite_classes = ["Press"]
 
 [vars]
 RPC_URL = "https://solana-rpc.publicnode.com"   # use a paid RPC in production (each round reads every paid wallet and sends the transfers)
-VICETRENCH_MINT = ""          # the $VICETRENCH mint. Empty = NO hold check: every account with points is paid (a config choice, e.g. before launch).
+VICETRENCH_MINT = "8c7PRWEeDNmTkbF9ryAbXHcJrAWwqfwTFRYNJxhTRNCH"       # the $VICETRENCH mint. Empty = NO hold check: every account with points is paid (a config choice, e.g. before launch).
                            # Set = a wallet must hold MIN_HOLD whole tokens at payout time; accounts below it are excluded and their points dropped.
 MIN_HOLD = "100000"        # whole $VICETRENCH a wallet must hold at payout time (only with VICETRENCH_MINT set)
 ROUND_MINS = "360"         # a round every 6 h, on UTC boundaries (00:00, 06:00, 12:00, 18:00)

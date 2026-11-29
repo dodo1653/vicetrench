@@ -2,6 +2,12 @@
 
 **The phone for GTA VI. The money is real.**
 
+| | |
+|---|---|
+| **Website** | https://vicetrnch.vercel.app |
+| **App** | https://vicetrnch.vercel.app/app/ |
+| **Mint (CA)** | `8c7PRWEeDNmTkbF9ryAbXHcJrAWwqfwTFRYNJxhTRNCH` |
+
 Vicetrench is a phone app you keep next to your console. It holds a Solana wallet, and it pays you real SOL for the GTA VI trophies and achievements you unlock on PlayStation 5 or Xbox. You can also pay friends by gamertag and launch a coin in one tap.
 
 Nothing is drawn over the game and nothing is modded. The game runs on your console as normal; Vicetrench reads your trophies from PlayStation Network or Xbox Live and pays you on Solana. Every payout is a public transaction that anyone can check with one command.
